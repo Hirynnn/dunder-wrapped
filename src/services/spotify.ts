@@ -38,10 +38,23 @@ async function sha256(value: string) {
     .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
 }
 
+function validateSpotifyRedirectOrigin() {
+  let redirectOrigin: string
+  try {
+    redirectOrigin = new URL(REDIRECT_URI).origin
+  } catch {
+    throw new Error('invalid_spotify_redirect_uri')
+  }
+  if (redirectOrigin !== window.location.origin) {
+    throw new Error('spotify_redirect_origin_mismatch')
+  }
+}
+
 export async function startSpotifyLogin() {
   if (!CLIENT_ID) {
     throw new Error('missing_client_id')
   }
+  validateSpotifyRedirectOrigin()
   const verifier = randomString()
   const state = randomString(32)
   const challenge = await sha256(verifier)
@@ -70,6 +83,7 @@ export function clearSpotifyLogin(state: string | null) {
 export async function exchangeSpotifyCode(code: string, state: string | null) {
   if (!CLIENT_ID) throw new Error('missing_client_id')
   if (!state) throw new Error('missing_auth_state')
+  validateSpotifyRedirectOrigin()
 
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
   const verifier = sessionStorage.getItem(verifierKey) || localStorage.getItem(verifierKey)

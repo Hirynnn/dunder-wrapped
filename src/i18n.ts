@@ -53,6 +53,8 @@ const resources = {
     spotifyAuthFailed: 'Não foi possível concluir a autorização com o Spotify. Confira o Redirect URI e tente novamente.',
     spotifyAuthStateMissing: 'O Spotify voltou sem o parâmetro de segurança do login. Feche abas antigas de autorização, abra o site e inicie uma nova tentativa.',
     spotifyAuthVerifierMissing: 'O navegador recebeu o retorno do Spotify, mas não encontrou o verificador temporário salvo ao iniciar o login. Não troque de perfil, navegador ou aplicativo durante a autorização.',
+    spotifyRedirectOriginMismatch: 'O endereço aberto no navegador não corresponde ao Redirect URI do Spotify. Confira se protocolo, domínio e porta são iguais em VITE_SPOTIFY_REDIRECT_URI, no painel do Spotify e no endereço do site.',
+    spotifyRedirectUriInvalid: 'O Redirect URI do Spotify está inválido. Confira VITE_SPOTIFY_REDIRECT_URI no arquivo .env e reinicie o servidor.',
     spotifyRateLimited: 'O Spotify recebeu muitas solicitações. Aguarde um pouco e tente novamente.',
   }},
   en: { translation: {
@@ -106,6 +108,8 @@ const resources = {
     spotifyAuthFailed: 'Spotify authorization could not be completed. Check the Redirect URI and try again.',
     spotifyAuthStateMissing: 'Spotify returned without the login security parameter. Close old authorization tabs, reopen the site, and start a new attempt.',
     spotifyAuthVerifierMissing: 'The browser received Spotify’s response but could not find the temporary verifier saved when login started. Do not switch browser profiles, browsers, or apps during authorization.',
+    spotifyRedirectOriginMismatch: 'The address open in your browser does not match Spotify’s Redirect URI. Open the site using the exact same protocol, host, and port as the configured Redirect URI, then try again.',
+    spotifyRedirectUriInvalid: 'Spotify’s Redirect URI is invalid. Check VITE_SPOTIFY_REDIRECT_URI in .env and restart the server.',
     spotifyRateLimited: 'Spotify received too many requests. Wait a little and try again.',
   }},
   es: { translation: {
@@ -159,6 +163,8 @@ const resources = {
     spotifyAuthFailed: 'No se pudo completar la autorización de Spotify. Comprueba el Redirect URI e inténtalo de nuevo.',
     spotifyAuthStateMissing: 'Spotify volvió sin el parámetro de seguridad del inicio de sesión. Cierra las pestañas de autorización antiguas, abre el sitio e inténtalo de nuevo.',
     spotifyAuthVerifierMissing: 'El navegador recibió la respuesta de Spotify, pero no encontró el verificador temporal guardado al iniciar sesión. No cambies de perfil, navegador ni aplicación durante la autorización.',
+    spotifyRedirectOriginMismatch: 'La dirección abierta en el navegador no coincide con el Redirect URI de Spotify. Abre el sitio usando exactamente el mismo protocolo, host y puerto configurados y vuelve a intentarlo.',
+    spotifyRedirectUriInvalid: 'El Redirect URI de Spotify no es válido. Comprueba VITE_SPOTIFY_REDIRECT_URI en .env y reinicia el servidor.',
     spotifyRateLimited: 'Spotify recibió demasiadas solicitudes. Espera un poco e inténtalo de nuevo.',
   }},
   fr: { translation: {
@@ -212,6 +218,8 @@ const resources = {
     spotifyAuthFailed: 'L’autorisation Spotify a échoué. Vérifiez le Redirect URI et réessayez.',
     spotifyAuthStateMissing: 'Spotify est revenu sans le paramètre de sécurité de connexion. Fermez les anciens onglets d’autorisation, rouvrez le site et réessayez.',
     spotifyAuthVerifierMissing: 'Le navigateur a reçu la réponse de Spotify, mais n’a pas trouvé le vérificateur temporaire enregistré au début. Ne changez pas de profil, de navigateur ou d’application pendant l’autorisation.',
+    spotifyRedirectOriginMismatch: 'L’adresse ouverte dans le navigateur ne correspond pas au Redirect URI de Spotify. Ouvrez le site avec exactement le même protocole, hôte et port que ceux configurés, puis réessayez.',
+    spotifyRedirectUriInvalid: 'Le Redirect URI de Spotify est invalide. Vérifiez VITE_SPOTIFY_REDIRECT_URI dans .env et redémarrez le serveur.',
     spotifyRateLimited: 'Spotify a reçu trop de requêtes. Attendez un peu puis réessayez.',
   }},
   de: { translation: {
@@ -265,6 +273,8 @@ const resources = {
     spotifyAuthFailed: 'Die Spotify-Autorisierung ist fehlgeschlagen. Prüfe die Redirect-URI und versuche es erneut.',
     spotifyAuthStateMissing: 'Spotify ist ohne den Sicherheitsparameter der Anmeldung zurückgekehrt. Schließe alte Autorisierungs-Tabs, öffne die Website erneut und starte einen neuen Versuch.',
     spotifyAuthVerifierMissing: 'Der Browser hat die Spotify-Antwort erhalten, aber den beim Login gespeicherten temporären Prüfschlüssel nicht gefunden. Wechsle während der Autorisierung weder Profil noch Browser oder App.',
+    spotifyRedirectOriginMismatch: 'Die im Browser geöffnete Adresse stimmt nicht mit der Spotify-Redirect-URI überein. Öffne die Website mit demselben Protokoll, Host und Port wie konfiguriert und versuche es erneut.',
+    spotifyRedirectUriInvalid: 'Die Spotify-Redirect-URI ist ungültig. Überprüfe VITE_SPOTIFY_REDIRECT_URI in .env und starte den Server neu.',
     spotifyRateLimited: 'Spotify hat zu viele Anfragen erhalten. Warte kurz und versuche es erneut.',
   }},
   ja: { translation: {
@@ -318,6 +328,8 @@ const resources = {
     spotifyAuthFailed: 'Spotifyの認証を完了できませんでした。Redirect URIを確認して再試行してください。',
     spotifyAuthStateMissing: 'Spotifyからログイン用のセキュリティ情報が返されませんでした。古い認証タブを閉じ、サイトを開き直して再試行してください。',
     spotifyAuthVerifierMissing: 'Spotifyの応答を受け取りましたが、ログイン開始時に保存した一時検証キーが見つかりません。認証中にプロフィール、ブラウザー、アプリを切り替えないでください。',
+    spotifyRedirectOriginMismatch: 'ブラウザーで開いたアドレスがSpotifyのRedirect URIと一致しません。設定されたプロトコル、ホスト、ポートと完全に同じアドレスでサイトを開き、もう一度お試しください。',
+    spotifyRedirectUriInvalid: 'SpotifyのRedirect URIが無効です。.envのVITE_SPOTIFY_REDIRECT_URIを確認し、サーバーを再起動してください。',
     spotifyRateLimited: 'Spotifyへのリクエストが多すぎます。しばらくしてから再試行してください。',
   }},
 }

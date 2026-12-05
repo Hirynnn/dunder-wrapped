@@ -25,6 +25,12 @@ function getSpotifyErrorMessage(error: unknown, translate: (key: string) => stri
   if (error instanceof Error && error.message === 'missing_auth_state') {
     return translate('spotifyAuthStateMissing')
   }
+  if (error instanceof Error && error.message === 'spotify_redirect_origin_mismatch') {
+    return translate('spotifyRedirectOriginMismatch')
+  }
+  if (error instanceof Error && error.message === 'invalid_spotify_redirect_uri') {
+    return translate('spotifyRedirectUriInvalid')
+  }
   if (error instanceof Error && error.message === 'missing_pkce_verifier') {
     return translate('spotifyAuthVerifierMissing')
   }

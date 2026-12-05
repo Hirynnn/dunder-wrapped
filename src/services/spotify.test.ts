@@ -1,6 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('exchangeSpotifyCode', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', { location: { origin: 'http://127.0.0.1:5173' } })
+  })
+
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
@@ -87,6 +91,31 @@ describe('exchangeSpotifyCode', () => {
 
     await expect(exchangeSpotifyCode('test-code', null)).rejects.toThrow('missing_auth_state')
     await expect(exchangeSpotifyCode('test-code', 'test-state')).rejects.toThrow('missing_pkce_verifier')
+  })
+})
+
+describe('startSpotifyLogin', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  it('stops before redirecting when the configured callback uses another origin', async () => {
+    vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubEnv('VITE_SPOTIFY_REDIRECT_URI', 'http://127.0.0.1:5173/callback')
+    const assign = vi.fn()
+    const storage = { setItem: vi.fn() }
+    vi.stubGlobal('window', { location: { origin: 'http://localhost:5173', assign } })
+    vi.stubGlobal('sessionStorage', storage)
+    vi.stubGlobal('localStorage', storage)
+    vi.resetModules()
+
+    const { startSpotifyLogin } = await import('./spotify')
+
+    await expect(startSpotifyLogin()).rejects.toThrow('spotify_redirect_origin_mismatch')
+    expect(assign).not.toHaveBeenCalled()
+    expect(storage.setItem).not.toHaveBeenCalled()
   })
 })
 
