@@ -174,7 +174,15 @@ button { cursor: pointer; }
 .lastfm-input-row button:hover { background: #b90d06; }
 .lastfm-help { margin: 7px 0 0; color: #747d81; font-size: 11px; }
 .spotify-export-form { max-width: 790px; margin: 0 auto; text-align: left; }
-.spotify-export-form label { display: block; margin-bottom: 6px; color: #56616a; font-size: 12px; font-weight: 700; }
+.spotify-export-heading { position: relative; display: flex; align-items: center; gap: 7px; width: fit-content; margin-bottom: 6px; }
+.spotify-export-form label { display: block; margin: 0; color: #56616a; font-size: 12px; font-weight: 700; }
+.spotify-export-guide-button { width: 19px; height: 19px; padding: 0; border: 0; border-radius: 50%; background: #e8c85b; color: #36362f; font-size: 12px; font-weight: 900; line-height: 19px; }
+.spotify-export-guide-button:hover { background: #d7b342; }
+.spotify-export-guide { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; width: min(340px, calc(100vw - 56px)); padding: 14px 16px; border: 1px solid #d6d1c2; border-radius: 12px; background: #fffdf5; box-shadow: 0 10px 28px rgba(48, 56, 51, .18); color: #434a4d; font-size: 12px; line-height: 1.45; text-align: left; }
+.spotify-export-guide[hidden] { display: none; }
+.spotify-export-guide ol { margin: 8px 0 10px; padding-left: 20px; }
+.spotify-export-guide li + li { margin-top: 5px; }
+.spotify-export-guide a { color: #315e83; font-weight: 700; text-underline-offset: 2px; }
 .spotify-export-form input { width: 100%; min-height: 52px; border: 1px solid #cfd4d1; border-radius: 12px; padding: 8px; background: #fff; color: #515a5e; font: inherit; }
 .spotify-export-form input::file-selector-button { float: right; min-height: 34px; margin-left: 10px; padding: 0 12px; border: 0; border-radius: 8px; background: #315e83; color: #fff; font: inherit; font-size: 12px; font-weight: 700; }
 .spotify-export-form input:disabled { opacity: .6; }

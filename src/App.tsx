@@ -62,6 +62,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [lastFmUsername, setLastFmUsername] = useState('')
+  const [showSpotifyExportGuide, setShowSpotifyExportGuide] = useState(false)
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -230,7 +231,35 @@ export default function App() {
               <p className="lastfm-help">{t('lastFmPublicProfileHelp')}</p>
               <div className="provider-divider"><span>{t('or')}</span></div>
               <div className="spotify-export-form">
-                <label htmlFor="spotify-export">{t('spotifyExportTitle')}</label>
+                <div className="spotify-export-heading">
+                  <label htmlFor="spotify-export">{t('spotifyExportTitle')}</label>
+                  <button
+                    type="button"
+                    className="spotify-export-guide-button"
+                    aria-label={t('spotifyExportGuideButton')}
+                    aria-controls="spotify-export-guide"
+                    aria-expanded={showSpotifyExportGuide}
+                    onClick={() => setShowSpotifyExportGuide(open => !open)}
+                  >
+                    !
+                  </button>
+                  <div
+                    id="spotify-export-guide"
+                    className="spotify-export-guide"
+                    role="note"
+                    hidden={!showSpotifyExportGuide}
+                  >
+                    <strong>{t('spotifyExportGuideTitle')}</strong>
+                    <ol>
+                      <li>{t('spotifyExportGuideStep1')}</li>
+                      <li>{t('spotifyExportGuideStep2')}</li>
+                      <li>{t('spotifyExportGuideStep3')}</li>
+                    </ol>
+                    <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">
+                      {t('spotifyExportGuideLink')}
+                    </a>
+                  </div>
+                </div>
                 <input
                   id="spotify-export"
                   name="spotify-export"

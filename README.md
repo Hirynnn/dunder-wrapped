@@ -2,6 +2,16 @@
 
 Uma experiência web inspirada em _The Office_ que relaciona hábitos musicais do Spotify ou Last.fm a personagens da série.
 
+## Visão do site
+
+### Tela inicial
+
+![Tela inicial do Dunder Wrapped, com opções para conectar Spotify, analisar Last.fm e importar o histórico](docs/screenshots/landing-page.png)
+
+### Resultado da análise
+
+![Relatório personalizado com personagem, comentários e métricas musicais](docs/screenshots/result-page.png)
+
 ## Executar localmente
 
 ```bash
