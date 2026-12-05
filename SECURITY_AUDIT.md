@@ -61,7 +61,7 @@ No exploit payload was run. The dependency advisory was verified with the packag
 Executed after the fixes:
 
 - `npm audit` — passed; **0 vulnerabilities**.
-- `npm test` — passed; **3 test files, 10 tests**.
+- `npm test` — passed; **3 test files, 13 tests**.
 - `npm run build` — passed; TypeScript check and Vite production build completed.
 - `npm ls i18next` — confirmed `i18next@26.7.2`.
 - Git ignore/tracking check — `.env` is ignored and not tracked.

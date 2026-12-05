@@ -42,4 +42,26 @@ describe('classifyProfile', () => {
     expect(result.character).toBeTruthy()
     expect(result.profile.recentCount).toBeNull()
   })
+
+  it('does not default to Creed for a varied, mid-popularity profile', () => {
+    const result = classifyProfile(makeProfile({
+      diversity: 72,
+      repetition: 60,
+      averagePopularity: 50,
+      recentCount: 50,
+      artistCount: 18,
+    }))
+    expect(result.character).not.toBe('Creed Bratton')
+  })
+
+  it('keeps Creed reachable for a highly diverse, low-popularity profile', () => {
+    const result = classifyProfile(makeProfile({
+      diversity: 100,
+      repetition: 45,
+      averagePopularity: 0,
+      recentCount: 0,
+      artistCount: 20,
+    }))
+    expect(result.character).toBe('Creed Bratton')
+  })
 })

@@ -13,7 +13,7 @@ const weights: Record<CharacterName, (profile: MusicProfile) => number> = {
   'Ryan Howard': p => (p.recentCount ?? 25) * 0.2 + p.averagePopularity * 0.12 + p.diversity * 0.12,
   'Kelly Kapoor': p => p.averagePopularity * 0.42 + p.repetition * 0.14,
   'Andy Bernard': p => p.diversity * 0.25 + p.averagePopularity * 0.2 + 10,
-  'Creed Bratton': p => p.diversity * 0.32 + (100 - p.averagePopularity) * 0.25 + 12,
+  'Creed Bratton': p => p.diversity * 0.28 + (100 - p.averagePopularity) * 0.18 + 9,
 }
 
 function pick(items: string[], seed: number) {

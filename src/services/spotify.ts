@@ -1,4 +1,5 @@
 import type { MusicProfile } from '../types'
+import { calculateArtistDiversity } from './musicMetrics'
 
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID as string | undefined
 const REDIRECT_URI = import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${window.location.origin}/callback`
@@ -99,15 +100,16 @@ export async function fetchMusicProfile(token: string): Promise<MusicProfile> {
   if (!topArtists.length || !topTracks.length) throw new Error('insufficient_spotify_data')
 
   const averagePopularity = topTracks.reduce((sum, track) => sum + (track.popularity || 0), 0) / topTracks.length
-  const artistCount = artists.items.length
-  const diversity = Math.min(100, genres.length * 12 + artistCount * 3)
+  const { artistCount, diversity } = calculateArtistDiversity(
+    tracks.items.map(track => track.artists[0]?.name || ''),
+  )
   const repetition = Math.max(0, 100 - diversity * 0.55)
 
   return {
     topArtists,
     topTracks,
     genres,
-    artistCount: topArtists.length,
+    artistCount,
     diversity: Math.round(diversity),
     repetition: Math.round(repetition),
     averagePopularity: Math.round(averagePopularity),

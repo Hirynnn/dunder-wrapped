@@ -1,4 +1,5 @@
 import type { MusicProfile } from '../types'
+import { calculateArtistDiversity } from './musicMetrics'
 
 const API_KEY = import.meta.env.VITE_LASTFM_API_KEY as string | undefined
 const API_URL = 'https://ws.audioscrobbler.com/2.0/'
@@ -89,13 +90,13 @@ export async function fetchLastFmProfile(username: string): Promise<MusicProfile
     popularity: Math.round(artist.playcount / maxArtistPlaycount * 100),
   }))
   const averagePopularity = topTracks.reduce((sum, track) => sum + (track.popularity || 0), 0) / topTracks.length
-  const diversity = Math.min(100, artists.size * 3)
+  const { artistCount, diversity } = calculateArtistDiversity(topTracks.map(track => track.artist))
 
   return {
     topArtists,
     topTracks,
     genres: [],
-    artistCount: artists.size,
+    artistCount,
     diversity,
     repetition: Math.max(0, 100 - diversity * 0.55),
     averagePopularity: Math.round(averagePopularity),
