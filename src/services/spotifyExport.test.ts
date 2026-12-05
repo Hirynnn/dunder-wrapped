@@ -64,6 +64,19 @@ describe('parseSpotifyExportFile', () => {
     await expect(parseSpotifyExportFile(file)).rejects.toThrow('spotify_export_no_history')
   })
 
+  it('does not retain sensitive metadata from Spotify history records', async () => {
+    const profile = await parseSpotifyExportFile(makeFile('history.json', JSON.stringify([{
+      ...legacyPlay,
+      ip_addr: '198.51.100.42',
+      conn_country: 'BR',
+      platform: 'private-device',
+    }])))
+    const result = JSON.stringify(profile)
+
+    expect(result).not.toContain('198.51.100.42')
+    expect(result).not.toContain('private-device')
+  })
+
   it('rejects unsupported file types and malformed JSON explicitly', async () => {
     await expect(parseSpotifyExportFile(makeFile('history.csv', 'artist,track')))
       .rejects.toThrow('spotify_export_unsupported_file')

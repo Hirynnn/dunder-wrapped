@@ -258,6 +258,7 @@ export default function App() {
                     <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer">
                       {t('spotifyExportGuideLink')}
                     </a>
+                    <p className="spotify-export-privacy">{t('spotifyExportPrivacy')}</p>
                   </div>
                 </div>
                 <input

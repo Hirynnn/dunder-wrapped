@@ -183,6 +183,7 @@ button { cursor: pointer; }
 .spotify-export-guide ol { margin: 8px 0 10px; padding-left: 20px; }
 .spotify-export-guide li + li { margin-top: 5px; }
 .spotify-export-guide a { color: #315e83; font-weight: 700; text-underline-offset: 2px; }
+.spotify-export-privacy { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #e6e2d7; color: #687178; font-size: 11px; }
 .spotify-export-form input { width: 100%; min-height: 52px; border: 1px solid #cfd4d1; border-radius: 12px; padding: 8px; background: #fff; color: #515a5e; font: inherit; }
 .spotify-export-form input::file-selector-button { float: right; min-height: 34px; margin-left: 10px; padding: 0 12px; border: 0; border-radius: 8px; background: #315e83; color: #fff; font: inherit; font-size: 12px; font-weight: 700; }
 .spotify-export-form input:disabled { opacity: .6; }
