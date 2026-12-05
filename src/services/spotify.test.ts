@@ -7,13 +7,13 @@ describe('exchangeSpotifyCode', () => {
     vi.resetModules()
   })
 
-  it('does not persist the access token in session storage', async () => {
+  it('uses the state-bound verifier and does not persist the access token', async () => {
     vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
     const storage = {
       getItem: vi.fn().mockReturnValue('test-verifier'),
-      setItem: vi.fn(),
+      removeItem: vi.fn(),
     }
-    vi.stubGlobal('sessionStorage', storage)
+    vi.stubGlobal('localStorage', storage)
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ access_token: 'test-access-token' }),
@@ -21,16 +21,17 @@ describe('exchangeSpotifyCode', () => {
     vi.resetModules()
 
     const { exchangeSpotifyCode } = await import('./spotify')
-    await expect(exchangeSpotifyCode('test-code')).resolves.toBe('test-access-token')
+    await expect(exchangeSpotifyCode('test-code', 'test-state')).resolves.toBe('test-access-token')
 
-    expect(storage.setItem).not.toHaveBeenCalled()
+    expect(storage.getItem).toHaveBeenCalledWith('spotify_verifier:test-state')
+    expect(storage.removeItem).toHaveBeenCalledWith('spotify_verifier:test-state')
   })
 
   it('preserves Spotify token exchange error codes without exposing credentials', async () => {
     vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
-    vi.stubGlobal('sessionStorage', {
+    vi.stubGlobal('localStorage', {
       getItem: vi.fn().mockReturnValue('test-verifier'),
-      setItem: vi.fn(),
+      removeItem: vi.fn(),
     })
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false,
@@ -41,7 +42,7 @@ describe('exchangeSpotifyCode', () => {
 
     const { exchangeSpotifyCode, SpotifyAuthError } = await import('./spotify')
 
-    await expect(exchangeSpotifyCode('test-code')).rejects.toMatchObject({
+    await expect(exchangeSpotifyCode('test-code', 'test-state')).rejects.toMatchObject({
       code: 'invalid_grant',
       status: 400,
       name: SpotifyAuthError.name,

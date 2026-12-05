@@ -7,7 +7,7 @@ import { characterDetails } from './data/phrases'
 import { classifyProfile } from './services/classification'
 import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
 import { parseSpotifyExportFile } from './services/spotifyExport'
-import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, SpotifyAuthError, startSpotifyLogin } from './services/spotify'
+import { clearSpotifyLogin, exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, SpotifyAuthError, startSpotifyLogin } from './services/spotify'
 import type { Evaluation } from './types'
 
 const languages = [
@@ -76,8 +76,10 @@ export default function App() {
   useEffect(() => {
     const url = new URL(window.location.href)
     const code = url.searchParams.get('code')
+    const state = url.searchParams.get('state')
     const authError = url.searchParams.get('error')
     if (authError) {
+      clearSpotifyLogin(state)
       setError(t('spotifyDenied'))
       window.history.replaceState({}, '', window.location.pathname)
       return
@@ -85,7 +87,7 @@ export default function App() {
     if (!code || processedSpotifyCode.current === code) return
     processedSpotifyCode.current = code
     setLoading(true)
-    exchangeSpotifyCode(code)
+    exchangeSpotifyCode(code, state || '')
       .then(fetchMusicProfile)
       .then(profile => setEvaluation(classifyProfile(profile)))
       .catch(error => setError(getSpotifyErrorMessage(error, t)))

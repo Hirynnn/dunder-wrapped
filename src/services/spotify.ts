@@ -3,6 +3,7 @@ import { calculateArtistDiversity } from './musicMetrics'
 
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID as string | undefined
 const REDIRECT_URI = import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${window.location.origin}/callback`
+const VERIFIER_STORAGE_PREFIX = 'spotify_verifier:'
 
 export class SpotifyApiError extends Error {
   constructor(
@@ -42,8 +43,9 @@ export async function startSpotifyLogin() {
     throw new Error('missing_client_id')
   }
   const verifier = randomString()
+  const state = randomString(32)
   const challenge = await sha256(verifier)
-  sessionStorage.setItem('spotify_verifier', verifier)
+  localStorage.setItem(`${VERIFIER_STORAGE_PREFIX}${state}`, verifier)
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT_ID,
@@ -51,13 +53,20 @@ export async function startSpotifyLogin() {
     redirect_uri: REDIRECT_URI,
     code_challenge_method: 'S256',
     code_challenge: challenge,
+    state,
   })
   window.location.assign(`https://accounts.spotify.com/authorize?${params}`)
 }
 
-export async function exchangeSpotifyCode(code: string) {
-  const verifier = sessionStorage.getItem('spotify_verifier')
+export function clearSpotifyLogin(state: string | null) {
+  if (state) localStorage.removeItem(`${VERIFIER_STORAGE_PREFIX}${state}`)
+}
+
+export async function exchangeSpotifyCode(code: string, state: string) {
+  const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
+  const verifier = state ? localStorage.getItem(verifierKey) : null
   if (!CLIENT_ID || !verifier) throw new Error('missing_auth_context')
+  localStorage.removeItem(verifierKey)
 
   const body = new URLSearchParams({
     grant_type: 'authorization_code',
