@@ -7,7 +7,7 @@ import { characterDetails } from './data/phrases'
 import { classifyProfile } from './services/classification'
 import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
 import { parseSpotifyExportFile } from './services/spotifyExport'
-import { clearSpotifyLogin, exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, SpotifyAuthError, startSpotifyLogin } from './services/spotify'
+import { consumeSpotifyAccessToken, fetchMusicProfile, SpotifyApiError, SpotifyAuthError, startSpotifyLogin } from './services/spotify'
 import type { Evaluation } from './types'
 
 const languages = [
@@ -20,6 +20,10 @@ function getSpotifyErrorMessage(error: unknown, translate: (key: string) => stri
   }
   if (error instanceof SpotifyAuthError) {
     if (error.code === 'invalid_grant') return translate('spotifyAuthInvalidGrant')
+    if (error.code === 'spotify_not_configured') return translate('spotifyNotConfigured')
+    if (error.code === 'access_denied') return translate('spotifyDenied')
+    if (error.code === 'auth_state_missing') return translate('spotifyAuthStateMissing')
+    if (error.code === 'auth_session_missing') return translate('spotifyAuthSessionMissing')
     return translate('spotifyAuthFailed')
   }
   if (error instanceof Error && error.message === 'missing_auth_state') {
@@ -80,24 +84,24 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [lastFmUsername, setLastFmUsername] = useState('')
   const [showSpotifyExportGuide, setShowSpotifyExportGuide] = useState(false)
-  const processedSpotifyCode = useRef<string | null>(null)
+  const processedSpotifyCallback = useRef(false)
 
   useEffect(() => {
     const url = new URL(window.location.href)
-    const code = url.searchParams.get('code')
-    const state = url.searchParams.get('state')
-    const authError = url.searchParams.get('error')
+    const authError = url.searchParams.get('spotify_error')
     if (authError) {
-      clearSpotifyLogin(state)
-      setError(t('spotifyDenied'))
+      setError(getSpotifyErrorMessage(new SpotifyAuthError(authError, 400), t))
       window.history.replaceState({}, '', window.location.pathname)
       return
     }
-    if (!code || processedSpotifyCode.current === code) return
-    processedSpotifyCode.current = code
+    if (url.searchParams.get('spotify') !== 'connected' || processedSpotifyCallback.current) return
+    processedSpotifyCallback.current = true
     setLoading(true)
-    exchangeSpotifyCode(code, state)
-      .then(fetchMusicProfile)
+    consumeSpotifyAccessToken()
+      .then(token => {
+        if (!token) throw new SpotifyAuthError('auth_session_missing', 401)
+        return fetchMusicProfile(token)
+      })
       .then(profile => setEvaluation(classifyProfile(profile)))
       .catch(error => setError(getSpotifyErrorMessage(error, t)))
       .finally(() => {
@@ -114,10 +118,6 @@ export default function App() {
 
   async function connect() {
     setError('')
-    if (!import.meta.env.VITE_SPOTIFY_CLIENT_ID) {
-      setError(t('spotifyNotConfigured'))
-      return
-    }
     try {
       await startSpotifyLogin()
     } catch (error) {
