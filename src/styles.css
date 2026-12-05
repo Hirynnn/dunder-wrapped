@@ -134,6 +134,45 @@ button { cursor: pointer; }
 }
 .spotify-button:hover { transform: translateY(-2px); background: #18c955; }
 .spotify-button svg { width: 21px; height: 21px; fill: currentColor; }
+.provider-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 790px;
+  margin: 12px auto;
+  color: #858a8c;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.provider-divider::before,
+.provider-divider::after { content: ""; height: 1px; flex: 1; background: #dedfd9; }
+.lastfm-form { max-width: 790px; margin: 0 auto; text-align: left; }
+.lastfm-form label { display: block; margin-bottom: 6px; color: #56616a; font-size: 12px; font-weight: 700; }
+.lastfm-input-row { display: flex; gap: 8px; }
+.lastfm-input-row input {
+  min-width: 0;
+  height: 52px;
+  flex: 1;
+  border: 1px solid #cfd4d1;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: #fff;
+  color: #272f33;
+  font: inherit;
+}
+.lastfm-input-row input:focus { outline: 2px solid #d51007; outline-offset: 2px; }
+.lastfm-input-row button {
+  min-width: 170px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 18px;
+  background: #d51007;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lastfm-input-row button:hover { background: #b90d06; }
+.lastfm-help { margin: 7px 0 0; color: #747d81; font-size: 11px; }
 .demo-button {
   display: block;
   margin: 12px auto 0;
@@ -292,6 +331,8 @@ button { cursor: pointer; }
   .landing-content h1 { font-size: 30px; }
   .subtitle { font-size: 14px; }
   .spotify-button { height: 54px; }
+  .lastfm-input-row { flex-direction: column; }
+  .lastfm-input-row button { min-height: 50px; }
   .result-card { min-height: 0; }
   .report-header { height: 66px; grid-template-columns: 1fr auto; padding: 0 14px; }
   .report-title { display: none; }

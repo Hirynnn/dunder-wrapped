@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import i18n from './i18n'
 import { demoProfile } from './data/demoProfile'
 import { characterDetails } from './data/phrases'
 import { classifyProfile } from './services/classification'
+import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
 import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, startSpotifyLogin } from './services/spotify'
 import type { Evaluation } from './types'
 
@@ -22,12 +23,28 @@ function getSpotifyErrorMessage(error: unknown, translate: (key: string) => stri
   return translate('error')
 }
 
+function getLastFmErrorMessage(error: unknown, translate: (key: string) => string) {
+  if (error instanceof Error && error.message === 'lastfm_not_configured') {
+    return translate('lastFmNotConfigured')
+  }
+  if (error instanceof Error && error.message === 'lastfm_username_required') {
+    return translate('lastFmUsernameRequired')
+  }
+  if (error instanceof LastFmApiError) {
+    if ([6, 7].includes(error.code ?? 0)) return translate('lastFmProfileError')
+    if ([10, 26].includes(error.code ?? 0)) return translate('lastFmApiKeyError')
+    if (error.code === 29) return translate('lastFmRateLimited')
+  }
+  return translate('error')
+}
+
 export default function App() {
   const { t } = useTranslation()
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [lastFmUsername, setLastFmUsername] = useState('')
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -66,6 +83,20 @@ export default function App() {
       await startSpotifyLogin()
     } catch (error) {
       setError(getSpotifyErrorMessage(error, t))
+    }
+  }
+
+  async function analyzeLastFm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const profile = await fetchLastFmProfile(lastFmUsername)
+      setEvaluation(classifyProfile(profile))
+    } catch (error) {
+      setError(getLastFmErrorMessage(error, t))
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -144,6 +175,24 @@ export default function App() {
                 </svg>
                 {t('connect')}
               </button>
+              <div className="provider-divider"><span>{t('or')}</span></div>
+              <form className="lastfm-form" onSubmit={analyzeLastFm}>
+                <label htmlFor="lastfm-username">{t('lastFmUsername')}</label>
+                <div className="lastfm-input-row">
+                  <input
+                    id="lastfm-username"
+                    name="lastfm-username"
+                    autoComplete="username"
+                    maxLength={64}
+                    required
+                    value={lastFmUsername}
+                    onChange={event => setLastFmUsername(event.target.value)}
+                    placeholder={t('lastFmPlaceholder')}
+                  />
+                  <button type="submit">{t('lastFmAnalyze')}</button>
+                </div>
+              </form>
+              <p className="lastfm-help">{t('lastFmPublicProfileHelp')}</p>
               <button className="demo-button" onClick={tryDemo}>{t('demo')}</button>
               <p className="privacy-copy">{t('confidentialText')} {t('michaelText')}</p>
             </div>
