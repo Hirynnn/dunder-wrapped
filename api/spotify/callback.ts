@@ -4,7 +4,7 @@ import {
   getSpotifyOAuthConfig,
   jsonResponse,
   redirectToApp,
-} from '../../server/spotifyOAuth'
+} from '../../server/spotifyOAuth.js'
 
 type SpotifyTokenResponse = {
   access_token?: unknown

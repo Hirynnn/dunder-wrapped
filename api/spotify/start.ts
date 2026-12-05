@@ -5,7 +5,7 @@ import {
   isSameOriginRequest,
   jsonResponse,
   randomString,
-} from '../../server/spotifyOAuth'
+} from '../../server/spotifyOAuth.js'
 
 export async function POST(request: Request): Promise<Response> {
   const config = getSpotifyOAuthConfig()
