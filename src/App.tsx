@@ -1,0 +1,227 @@
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import i18n from './i18n'
+import { demoProfile } from './data/demoProfile'
+import { characterDetails } from './data/phrases'
+import { classifyProfile } from './services/classification'
+import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, startSpotifyLogin } from './services/spotify'
+import type { Evaluation } from './types'
+
+const languages = [
+  ['pt-BR', 'PT'], ['en', 'EN'], ['es', 'ES'], ['fr', 'FR'], ['de', 'DE'], ['ja', '日本語'],
+] as const
+
+function getSpotifyErrorMessage(error: unknown, translate: (key: string) => string) {
+  if (error instanceof Error && error.message === 'insufficient_spotify_data') {
+    return translate('insufficientData')
+  }
+  if (error instanceof SpotifyApiError && [401, 403].includes(error.status)) {
+    return translate('spotifyDataError')
+  }
+  return translate('error')
+}
+
+export default function App() {
+  const { t } = useTranslation()
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const code = url.searchParams.get('code')
+    const authError = url.searchParams.get('error')
+    if (authError) {
+      setError(t('spotifyDenied'))
+      window.history.replaceState({}, '', window.location.pathname)
+      return
+    }
+    if (!code) return
+    setLoading(true)
+    exchangeSpotifyCode(code)
+      .then(fetchMusicProfile)
+      .then(profile => setEvaluation(classifyProfile(profile)))
+      .catch(error => setError(getSpotifyErrorMessage(error, t)))
+      .finally(() => {
+        setLoading(false)
+        window.history.replaceState({}, '', window.location.pathname)
+      })
+  }, [t])
+
+  function changeLanguage(language: string) {
+    i18n.changeLanguage(language)
+    localStorage.setItem('dunder_language', language)
+    document.documentElement.lang = language
+  }
+
+  async function connect() {
+    setError('')
+    if (!import.meta.env.VITE_SPOTIFY_CLIENT_ID) {
+      setError(t('spotifyNotConfigured'))
+      return
+    }
+    try {
+      await startSpotifyLogin()
+    } catch (error) {
+      setError(getSpotifyErrorMessage(error, t))
+    }
+  }
+
+  function tryDemo() {
+    setError('')
+    setLoading(true)
+    window.setTimeout(() => {
+      setEvaluation(classifyProfile(demoProfile))
+      setLoading(false)
+    }, 900)
+  }
+
+  async function share() {
+    if (!evaluation) return
+    const shareData = {
+      title: 'Dunder Wrapped',
+      text: `Eu seria ${evaluation.character} no Dunder Wrapped!`,
+      url: window.location.href,
+    }
+    try {
+      if (navigator.share) await navigator.share(shareData)
+      else await copyLink()
+    } catch {
+      // User cancelled the native share sheet.
+    }
+  }
+
+  async function copyLink() {
+    await navigator.clipboard.writeText(window.location.href)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1800)
+  }
+
+  function reset() {
+    setEvaluation(null)
+    setError('')
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="site-header">
+        <div className="brand-mark"><span>DUNDER</span><strong>MIFFLIN</strong></div>
+        <div className="language-picker" aria-label="Language">
+          {languages.map(([code, label]) => (
+            <button
+              key={code}
+              className={i18n.resolvedLanguage === code ? 'active' : ''}
+              onClick={() => changeLanguage(code)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <AnimatePresence mode="wait">
+        {!evaluation ? (
+          <motion.section
+            key="landing"
+            className="landing-card"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+          >
+            <div className="hero-photo">
+              <img src="/office-main.png" alt="Jim, Pam, Dwight e Michael no escritório da Dunder Mifflin" />
+            </div>
+            <div className="landing-content">
+              <div className="hr-label">{t('hr')}</div>
+              <h1>{t('title')}</h1>
+              <p className="subtitle">{t('description')}</p>
+              {error && <p className="error-message">{error}</p>}
+              <button className="spotify-button" onClick={connect}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.5a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.48-.59 11.66 1.34.36.22.47.68.25 1.03Zm1.47-3.3a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.82-.7 13.5 1.57.44.27.58.87.31 1.32Zm.13-3.43C14.43 7.5 8.42 7.31 4.75 8.44a1.12 1.12 0 1 1-.65-2.15c4.21-1.29 10.82-1.07 15.1 1.62a1.12 1.12 0 0 1-1.14 1.86Z" />
+                </svg>
+                {t('connect')}
+              </button>
+              <button className="demo-button" onClick={tryDemo}>{t('demo')}</button>
+              <p className="privacy-copy">{t('confidentialText')} {t('michaelText')}</p>
+            </div>
+          </motion.section>
+        ) : (
+          <motion.section
+            key="result"
+            className="result-card"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+          >
+            <div className="report-header">
+              <div className="brand-lockup"><span>DUNDER</span> MIFFLIN</div>
+              <div className="report-title">{t('evaluation')}</div>
+              <div className="confidential-stamp">{t('confidential')}</div>
+            </div>
+            <div className="result-grid">
+              <aside className="character-panel" style={{ '--accent': characterDetails[evaluation.character].accent } as React.CSSProperties}>
+                <div className="character-photo">
+                  <img src={characterDetails[evaluation.character].portrait} alt={`Retrato do ator de ${evaluation.character}`} />
+                  <span className="employee-badge">EMPLOYEE<br />#{String(evaluation.character.length * 7).padStart(4, '0')}</span>
+                </div>
+                <a
+                  className="photo-credit"
+                  href={characterDetails[evaluation.character].photoPage}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Foto: {characterDetails[evaluation.character].photoCredit} · Wikimedia Commons
+                </a>
+                <p className="identified">{t('identified')}</p>
+                <h2>{evaluation.character}</h2>
+                <p className="character-title">{evaluation.title}</p>
+              </aside>
+
+              <section className="evaluation-panel">
+                <div className="evaluation-heading">
+                  <span>{t('hrEvaluation')}</span>
+                  <span>{new Date().getFullYear()}</span>
+                </div>
+                <div className="evaluation-copy">
+                  <p><strong>{evaluation.intro}</strong></p>
+                  <p>{evaluation.justification}</p>
+                  <p>{evaluation.dataComment}</p>
+                  <blockquote>{evaluation.humor}</blockquote>
+                  <p className="conclusion">{evaluation.conclusion}</p>
+                </div>
+                <div className="metrics">
+                  <div><span>{t('topArtist')}</span><strong>{evaluation.profile.topArtists[0]?.name}</strong></div>
+                  <div><span>{t('topTrack')}</span><strong>{evaluation.profile.topTracks[0]?.name}</strong></div>
+                  <div><span>{t('artistCount')}</span><strong>{evaluation.profile.artistCount}</strong></div>
+                  <div><span>{t('diversity')}</span><strong>{evaluation.profile.diversity}%</strong></div>
+                </div>
+                {evaluation.profile.recentCount === null && (
+                  <p className="data-notice">{t('recentUnavailable')}</p>
+                )}
+                <div className="result-actions">
+                  <button className="share-button" onClick={share}>{t('share')}</button>
+                  <button className="copy-button" onClick={copyLink}>{copied ? t('copied') : t('copy')}</button>
+                  <button className="retry-button" onClick={reset}>{t('retry')}</button>
+                </div>
+              </section>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {loading && (
+          <motion.div className="loading-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="loading-paper">
+              <div className="loading-spinner" />
+              <strong>{t('loading')}</strong>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  )
+}

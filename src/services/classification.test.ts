@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { classifyProfile } from './classification'
+import type { MusicProfile } from '../types'
+
+const makeProfile = (overrides: Partial<MusicProfile> = {}): MusicProfile => ({
+  topArtists: [{ name: 'Test Artist', popularity: 70 }],
+  topTracks: [{ name: 'Test Track', artist: 'Test Artist', popularity: 70 }],
+  genres: ['rock'],
+  artistCount: 12,
+  diversity: 50,
+  repetition: 50,
+  averagePopularity: 70,
+  recentCount: 20,
+  ...overrides,
+})
+
+describe('classifyProfile', () => {
+  it('returns one of the supported characters', () => {
+    const result = classifyProfile(makeProfile())
+    expect(result.character).toBeTruthy()
+    expect(result.profile.topArtists[0].name).toBe('Test Artist')
+  })
+
+  it('personalizes comments with real top artist and track names', () => {
+    const result = classifyProfile(makeProfile({
+      topArtists: [{ name: 'Fleetwood Mac', popularity: 90 }],
+      topTracks: [{ name: 'Dreams', artist: 'Fleetwood Mac', popularity: 88 }],
+    }))
+    expect(result.dataComment).toContain('Fleetwood Mac')
+    expect(result.dataComment).toContain('Dreams')
+  })
+
+  it('reports high diversity and returns a stable evaluation shape', () => {
+    const profile = makeProfile({ diversity: 88 })
+    const result = classifyProfile(profile)
+    expect(result.justification).toContain('88%')
+    expect(result.conclusion.length).toBeGreaterThan(10)
+  })
+
+  it('classifies a profile when Spotify does not provide recent history', () => {
+    const result = classifyProfile(makeProfile({ recentCount: null }))
+    expect(result.character).toBeTruthy()
+    expect(result.profile.recentCount).toBeNull()
+  })
+})
