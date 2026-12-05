@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import i18n from './i18n'
@@ -63,6 +63,7 @@ export default function App() {
   const [copied, setCopied] = useState(false)
   const [lastFmUsername, setLastFmUsername] = useState('')
   const [showSpotifyExportGuide, setShowSpotifyExportGuide] = useState(false)
+  const processedSpotifyCode = useRef<string | null>(null)
 
   useEffect(() => {
     const url = new URL(window.location.href)
@@ -73,7 +74,8 @@ export default function App() {
       window.history.replaceState({}, '', window.location.pathname)
       return
     }
-    if (!code) return
+    if (!code || processedSpotifyCode.current === code) return
+    processedSpotifyCode.current = code
     setLoading(true)
     exchangeSpotifyCode(code)
       .then(fetchMusicProfile)
