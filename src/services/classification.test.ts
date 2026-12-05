@@ -64,4 +64,27 @@ describe('classifyProfile', () => {
     }))
     expect(result.character).toBe('Creed Bratton')
   })
+
+  it('uses broad genre affinities to influence character classification', () => {
+    const profile = makeProfile({ genres: [] })
+    const withoutGenres = classifyProfile(profile)
+    const withAndyGenres = classifyProfile({
+      ...profile,
+      genres: ['show tunes', 'a cappella', 'barbershop'],
+    })
+
+    expect(withoutGenres.character).not.toBe('Andy Bernard')
+    expect(withAndyGenres.character).toBe('Andy Bernard')
+  })
+
+  it('leaves classification unchanged when there are no recognized genres', () => {
+    const profile = makeProfile({ genres: [] })
+    const withoutGenres = classifyProfile(profile)
+    const withUnknownGenres = classifyProfile({
+      ...profile,
+      genres: ['unmapped-style'],
+    })
+
+    expect(withUnknownGenres.character).toBe(withoutGenres.character)
+  })
 })

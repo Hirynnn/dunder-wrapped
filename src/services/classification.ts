@@ -1,5 +1,6 @@
 import type { CharacterName, Evaluation, MusicProfile } from '../types'
 import { characterDetails, characterIntros, conclusions } from '../data/phrases'
+import { characterGenres } from '../data/characterGenres'
 
 const weights: Record<CharacterName, (profile: MusicProfile) => number> = {
   'Michael Scott': p => p.averagePopularity * 0.55 + p.repetition * 0.15,
@@ -16,6 +17,15 @@ const weights: Record<CharacterName, (profile: MusicProfile) => number> = {
   'Creed Bratton': p => p.diversity * 0.28 + (100 - p.averagePopularity) * 0.18 + 9,
 }
 
+function genreAffinityScore(character: CharacterName, genres: string[]) {
+  const affinities = characterGenres[character]
+  const matches = genres.filter(genre => {
+    const normalized = genre.toLowerCase()
+    return affinities.some(affinity => normalized.includes(affinity))
+  })
+  return Math.min(matches.length * 4, 12)
+}
+
 function pick(items: string[], seed: number) {
   return items[(seed + items.length) % items.length]
 }
@@ -23,7 +33,7 @@ function pick(items: string[], seed: number) {
 export function classifyProfile(profile: MusicProfile): Evaluation {
   const scores = Object.entries(weights).map(([name, score]) => ({
     name: name as CharacterName,
-    score: score(profile),
+    score: score(profile) + genreAffinityScore(name as CharacterName, profile.genres),
   }))
   scores.sort((a, b) => b.score - a.score)
   const character = scores[0].name

@@ -31,6 +31,8 @@ Copie `.env.example` para `.env`, preencha os valores e reinicie o servidor Vite
 cp .env.example .env
 ```
 
+A classificação do Spotify também considera afinidades com famílias amplas de gêneros associadas a cada personagem. Essa pontuação tem peso limitado para complementar, sem substituir, os outros hábitos musicais.
+
 ## Scripts
 
 - `npm run dev` inicia o ambiente local.
