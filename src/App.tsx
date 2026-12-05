@@ -7,7 +7,7 @@ import { characterDetails } from './data/phrases'
 import { classifyProfile } from './services/classification'
 import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
 import { parseSpotifyExportFile } from './services/spotifyExport'
-import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, startSpotifyLogin } from './services/spotify'
+import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, SpotifyAuthError, startSpotifyLogin } from './services/spotify'
 import type { Evaluation } from './types'
 
 const languages = [
@@ -18,8 +18,16 @@ function getSpotifyErrorMessage(error: unknown, translate: (key: string) => stri
   if (error instanceof Error && error.message === 'insufficient_spotify_data') {
     return translate('insufficientData')
   }
-  if (error instanceof SpotifyApiError && [401, 403].includes(error.status)) {
-    return translate('spotifyDataError')
+  if (error instanceof SpotifyAuthError) {
+    if (error.code === 'invalid_grant') return translate('spotifyAuthInvalidGrant')
+    return translate('spotifyAuthFailed')
+  }
+  if (error instanceof Error && error.message === 'missing_auth_context') {
+    return translate('spotifyAuthSessionMissing')
+  }
+  if (error instanceof SpotifyApiError) {
+    if ([401, 403].includes(error.status)) return translate('spotifyDataError')
+    if (error.status === 429) return translate('spotifyRateLimited')
   }
   return translate('error')
 }

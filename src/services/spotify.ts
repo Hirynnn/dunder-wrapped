@@ -15,6 +15,16 @@ export class SpotifyApiError extends Error {
   }
 }
 
+export class SpotifyAuthError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super('Spotify authorization failed')
+    this.name = 'SpotifyAuthError'
+  }
+}
+
 function randomString(length = 64) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
   const values = crypto.getRandomValues(new Uint8Array(length))
@@ -61,9 +71,15 @@ export async function exchangeSpotifyCode(code: string) {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body,
   })
-  if (!response.ok) throw new Error('spotify_auth_failed')
-  const data = await response.json()
-  return data.access_token as string
+  const data = await response.json() as { access_token?: unknown; error?: unknown }
+  if (!response.ok) {
+    const code = typeof data.error === 'string' ? data.error : 'spotify_auth_failed'
+    throw new SpotifyAuthError(code, response.status)
+  }
+  if (typeof data.access_token !== 'string') {
+    throw new SpotifyAuthError('invalid_token_response', response.status)
+  }
+  return data.access_token
 }
 
 async function spotifyGet<T>(token: string, path: string): Promise<T> {

@@ -25,6 +25,28 @@ describe('exchangeSpotifyCode', () => {
 
     expect(storage.setItem).not.toHaveBeenCalled()
   })
+
+  it('preserves Spotify token exchange error codes without exposing credentials', async () => {
+    vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubGlobal('sessionStorage', {
+      getItem: vi.fn().mockReturnValue('test-verifier'),
+      setItem: vi.fn(),
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: 'invalid_grant', error_description: 'Authorization code expired' }),
+    }))
+    vi.resetModules()
+
+    const { exchangeSpotifyCode, SpotifyAuthError } = await import('./spotify')
+
+    await expect(exchangeSpotifyCode('test-code')).rejects.toMatchObject({
+      code: 'invalid_grant',
+      status: 400,
+      name: SpotifyAuthError.name,
+    })
+  })
 })
 
 describe('fetchMusicProfile', () => {
