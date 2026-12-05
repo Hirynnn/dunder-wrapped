@@ -134,6 +134,7 @@ button { cursor: pointer; }
 }
 .spotify-button:hover { transform: translateY(-2px); background: #18c955; }
 .spotify-button svg { width: 21px; height: 21px; fill: currentColor; }
+.spotify-button-mobile-label, .mobile-login-help { display: none; }
 .provider-divider {
   display: flex;
   align-items: center;
@@ -346,6 +347,9 @@ button { cursor: pointer; }
   .landing-content h1 { font-size: 30px; }
   .subtitle { font-size: 14px; }
   .spotify-button { height: 54px; }
+  .spotify-button-desktop-label { display: none; }
+  .spotify-button-mobile-label { display: inline; }
+  .mobile-login-help { display: block; margin: 8px 0 0; color: #747d81; font-size: 11px; line-height: 1.4; }
   .lastfm-input-row { flex-direction: column; }
   .lastfm-input-row button { min-height: 50px; }
   .result-card { min-height: 0; }

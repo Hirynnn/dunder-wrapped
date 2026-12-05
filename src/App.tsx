@@ -209,8 +209,10 @@ export default function App() {
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.5a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.48-.59 11.66 1.34.36.22.47.68.25 1.03Zm1.47-3.3a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.82-.7 13.5 1.57.44.27.58.87.31 1.32Zm.13-3.43C14.43 7.5 8.42 7.31 4.75 8.44a1.12 1.12 0 1 1-.65-2.15c4.21-1.29 10.82-1.07 15.1 1.62a1.12 1.12 0 0 1-1.14 1.86Z" />
                 </svg>
-                {t('connect')}
+                <span className="spotify-button-desktop-label">{t('connect')}</span>
+                <span className="spotify-button-mobile-label">{t('connectMobile')}</span>
               </button>
+              <p className="mobile-login-help">{t('mobileLoginHelp')}</p>
               <div className="provider-divider"><span>{t('or')}</span></div>
               <form className="lastfm-form" onSubmit={analyzeLastFm}>
                 <label htmlFor="lastfm-username">{t('lastFmUsername')}</label>

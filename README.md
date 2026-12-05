@@ -24,9 +24,10 @@ Sem credenciais configuradas, o botão usa um perfil demonstrativo.
 ### Spotify
 
 1. Crie um aplicativo no Spotify Developer Dashboard.
-2. Cadastre `http://127.0.0.1:5173/callback` como Redirect URI.
+2. Cadastre como Redirect URI o endereço configurado em `VITE_SPOTIFY_REDIRECT_URI` (em desenvolvimento local, `http://127.0.0.1:5173/callback`; em produção, use o endereço HTTPS do site).
 3. Configure `VITE_SPOTIFY_CLIENT_ID` e `VITE_SPOTIFY_REDIRECT_URI`.
 4. No Spotify Development Mode, cada conta de teste precisa estar na allowlist do app.
+5. No celular, abra o site em um navegador e use a opção de login móvel; o Spotify retornará para esse mesmo navegador.
 
 ### Last.fm
 
