@@ -13,7 +13,9 @@ describe('exchangeSpotifyCode', () => {
       getItem: vi.fn().mockReturnValue('test-verifier'),
       removeItem: vi.fn(),
     }
+    const sessionStorage = { getItem: vi.fn().mockReturnValue(null), removeItem: vi.fn() }
     vi.stubGlobal('localStorage', storage)
+    vi.stubGlobal('sessionStorage', sessionStorage)
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ access_token: 'test-access-token' }),
@@ -25,10 +27,36 @@ describe('exchangeSpotifyCode', () => {
 
     expect(storage.getItem).toHaveBeenCalledWith('spotify_verifier:test-state')
     expect(storage.removeItem).toHaveBeenCalledWith('spotify_verifier:test-state')
+    expect(sessionStorage.removeItem).toHaveBeenCalledWith('spotify_verifier:test-state')
+  })
+
+  it('uses the tab session verifier when cross-tab storage is unavailable', async () => {
+    vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubGlobal('sessionStorage', {
+      getItem: vi.fn().mockReturnValue('session-verifier'),
+      removeItem: vi.fn(),
+    })
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn().mockReturnValue(null),
+      removeItem: vi.fn(),
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ access_token: 'test-access-token' }),
+    }))
+    vi.resetModules()
+
+    const { exchangeSpotifyCode } = await import('./spotify')
+
+    await expect(exchangeSpotifyCode('test-code', 'test-state')).resolves.toBe('test-access-token')
   })
 
   it('preserves Spotify token exchange error codes without exposing credentials', async () => {
     vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubGlobal('sessionStorage', {
+      getItem: vi.fn().mockReturnValue(null),
+      removeItem: vi.fn(),
+    })
     vi.stubGlobal('localStorage', {
       getItem: vi.fn().mockReturnValue('test-verifier'),
       removeItem: vi.fn(),
@@ -52,6 +80,7 @@ describe('exchangeSpotifyCode', () => {
   it('distinguishes a missing OAuth state from a missing stored verifier', async () => {
     vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
     vi.stubGlobal('localStorage', { getItem: vi.fn().mockReturnValue(null), removeItem: vi.fn() })
+    vi.stubGlobal('sessionStorage', { getItem: vi.fn().mockReturnValue(null), removeItem: vi.fn() })
     vi.resetModules()
 
     const { exchangeSpotifyCode } = await import('./spotify')

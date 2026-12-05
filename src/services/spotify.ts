@@ -45,7 +45,9 @@ export async function startSpotifyLogin() {
   const verifier = randomString()
   const state = randomString(32)
   const challenge = await sha256(verifier)
-  localStorage.setItem(`${VERIFIER_STORAGE_PREFIX}${state}`, verifier)
+  const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
+  sessionStorage.setItem(verifierKey, verifier)
+  localStorage.setItem(verifierKey, verifier)
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT_ID,
@@ -59,7 +61,10 @@ export async function startSpotifyLogin() {
 }
 
 export function clearSpotifyLogin(state: string | null) {
-  if (state) localStorage.removeItem(`${VERIFIER_STORAGE_PREFIX}${state}`)
+  if (!state) return
+  const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
+  sessionStorage.removeItem(verifierKey)
+  localStorage.removeItem(verifierKey)
 }
 
 export async function exchangeSpotifyCode(code: string, state: string | null) {
@@ -67,8 +72,9 @@ export async function exchangeSpotifyCode(code: string, state: string | null) {
   if (!state) throw new Error('missing_auth_state')
 
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
-  const verifier = localStorage.getItem(verifierKey)
+  const verifier = sessionStorage.getItem(verifierKey) || localStorage.getItem(verifierKey)
   if (!verifier) throw new Error('missing_pkce_verifier')
+  sessionStorage.removeItem(verifierKey)
   localStorage.removeItem(verifierKey)
 
   const body = new URLSearchParams({
