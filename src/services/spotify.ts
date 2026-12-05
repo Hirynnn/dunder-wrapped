@@ -62,7 +62,6 @@ export async function exchangeSpotifyCode(code: string) {
   })
   if (!response.ok) throw new Error('spotify_auth_failed')
   const data = await response.json()
-  sessionStorage.setItem('spotify_access_token', data.access_token)
   return data.access_token as string
 }
 
