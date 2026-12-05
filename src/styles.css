@@ -173,6 +173,12 @@ button { cursor: pointer; }
 }
 .lastfm-input-row button:hover { background: #b90d06; }
 .lastfm-help { margin: 7px 0 0; color: #747d81; font-size: 11px; }
+.spotify-export-form { max-width: 790px; margin: 0 auto; text-align: left; }
+.spotify-export-form label { display: block; margin-bottom: 6px; color: #56616a; font-size: 12px; font-weight: 700; }
+.spotify-export-form input { width: 100%; min-height: 52px; border: 1px solid #cfd4d1; border-radius: 12px; padding: 8px; background: #fff; color: #515a5e; font: inherit; }
+.spotify-export-form input::file-selector-button { min-height: 34px; margin-right: 10px; padding: 0 12px; border: 0; border-radius: 8px; background: #315e83; color: #fff; font: inherit; font-size: 12px; font-weight: 700; }
+.spotify-export-form input:disabled { opacity: .6; }
+.spotify-export-form p { margin: 7px 0 0; color: #747d81; font-size: 11px; line-height: 1.4; }
 .demo-button {
   display: block;
   margin: 12px auto 0;

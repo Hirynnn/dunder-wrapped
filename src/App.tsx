@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import i18n from './i18n'
@@ -6,6 +6,7 @@ import { demoProfile } from './data/demoProfile'
 import { characterDetails } from './data/phrases'
 import { classifyProfile } from './services/classification'
 import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
+import { parseSpotifyExportFile } from './services/spotifyExport'
 import { exchangeSpotifyCode, fetchMusicProfile, SpotifyApiError, startSpotifyLogin } from './services/spotify'
 import type { Evaluation } from './types'
 
@@ -36,6 +37,22 @@ function getLastFmErrorMessage(error: unknown, translate: (key: string) => strin
     if (error.code === 29) return translate('lastFmRateLimited')
   }
   return translate('error')
+}
+
+function getSpotifyExportErrorMessage(error: unknown, translate: (key: string) => string) {
+  if (error instanceof Error) {
+    const messages: Record<string, string> = {
+      spotify_export_unsupported_file: 'spotifyExportUnsupported',
+      spotify_export_too_large: 'spotifyExportTooLarge',
+      spotify_export_invalid_archive: 'spotifyExportInvalidArchive',
+      spotify_export_invalid_json: 'spotifyExportInvalidJson',
+      spotify_export_no_history: 'spotifyExportNoHistory',
+      spotify_export_read_failed: 'spotifyExportReadFailed',
+    }
+    const key = messages[error.message]
+    if (key) return translate(key)
+  }
+  return translate('spotifyExportReadFailed')
 }
 
 export default function App() {
@@ -97,6 +114,24 @@ export default function App() {
       setError(getLastFmErrorMessage(error, t))
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function analyzeSpotifyExport(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    if (!file) return
+
+    setError('')
+    setLoading(true)
+    try {
+      const profile = await parseSpotifyExportFile(file)
+      setEvaluation(classifyProfile(profile))
+    } catch (error) {
+      setError(getSpotifyExportErrorMessage(error, t))
+    } finally {
+      setLoading(false)
+      input.value = ''
     }
   }
 
@@ -193,6 +228,19 @@ export default function App() {
                 </div>
               </form>
               <p className="lastfm-help">{t('lastFmPublicProfileHelp')}</p>
+              <div className="provider-divider"><span>{t('or')}</span></div>
+              <div className="spotify-export-form">
+                <label htmlFor="spotify-export">{t('spotifyExportTitle')}</label>
+                <input
+                  id="spotify-export"
+                  name="spotify-export"
+                  type="file"
+                  accept=".zip,.json,application/zip,application/json"
+                  disabled={loading}
+                  onChange={analyzeSpotifyExport}
+                />
+                <p>{t('spotifyExportHelp')}</p>
+              </div>
               <button className="demo-button" onClick={tryDemo}>{t('demo')}</button>
               <p className="privacy-copy">{t('confidentialText')} {t('michaelText')}</p>
             </div>

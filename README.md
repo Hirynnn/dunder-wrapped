@@ -25,6 +25,12 @@ Sem credenciais configuradas, o botão usa um perfil demonstrativo.
 3. O usuário informa seu nome de usuário; o perfil Last.fm precisa ser público e ter histórico de músicas.
 4. A consulta de faixas públicas não exige login Last.fm nem API secret.
 
+### Importar histórico do Spotify
+
+1. Solicite o histórico estendido na página de privacidade da sua conta Spotify e baixe o arquivo de dados.
+2. Na página inicial, selecione o ZIP exportado ou um JSON do histórico.
+3. O histórico é processado localmente no navegador e não é enviado a um servidor. São aceitos os formatos JSON antigo e estendido do Spotify, com limite de 100 MB.
+
 Copie `.env.example` para `.env`, preencha os valores e reinicie o servidor Vite.
 
 ```bash
