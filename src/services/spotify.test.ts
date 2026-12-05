@@ -48,6 +48,17 @@ describe('exchangeSpotifyCode', () => {
       name: SpotifyAuthError.name,
     })
   })
+
+  it('distinguishes a missing OAuth state from a missing stored verifier', async () => {
+    vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubGlobal('localStorage', { getItem: vi.fn().mockReturnValue(null), removeItem: vi.fn() })
+    vi.resetModules()
+
+    const { exchangeSpotifyCode } = await import('./spotify')
+
+    await expect(exchangeSpotifyCode('test-code', null)).rejects.toThrow('missing_auth_state')
+    await expect(exchangeSpotifyCode('test-code', 'test-state')).rejects.toThrow('missing_pkce_verifier')
+  })
 })
 
 describe('fetchMusicProfile', () => {

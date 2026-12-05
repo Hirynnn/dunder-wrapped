@@ -22,8 +22,11 @@ function getSpotifyErrorMessage(error: unknown, translate: (key: string) => stri
     if (error.code === 'invalid_grant') return translate('spotifyAuthInvalidGrant')
     return translate('spotifyAuthFailed')
   }
-  if (error instanceof Error && error.message === 'missing_auth_context') {
-    return translate('spotifyAuthSessionMissing')
+  if (error instanceof Error && error.message === 'missing_auth_state') {
+    return translate('spotifyAuthStateMissing')
+  }
+  if (error instanceof Error && error.message === 'missing_pkce_verifier') {
+    return translate('spotifyAuthVerifierMissing')
   }
   if (error instanceof SpotifyApiError) {
     if ([401, 403].includes(error.status)) return translate('spotifyDataError')
@@ -87,7 +90,7 @@ export default function App() {
     if (!code || processedSpotifyCode.current === code) return
     processedSpotifyCode.current = code
     setLoading(true)
-    exchangeSpotifyCode(code, state || '')
+    exchangeSpotifyCode(code, state)
       .then(fetchMusicProfile)
       .then(profile => setEvaluation(classifyProfile(profile)))
       .catch(error => setError(getSpotifyErrorMessage(error, t)))

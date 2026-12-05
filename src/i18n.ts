@@ -51,7 +51,8 @@ const resources = {
     spotifyDenied: 'A conexão com Spotify foi cancelada. Tente conectar novamente para continuar.',
     spotifyAuthInvalidGrant: 'O Spotify recusou o código de autorização. Tente novamente no mesmo navegador e confira se o Redirect URI cadastrado é igual ao configurado no site.',
     spotifyAuthFailed: 'Não foi possível concluir a autorização com o Spotify. Confira o Redirect URI e tente novamente.',
-    spotifyAuthSessionMissing: 'A sessão temporária do login não foi encontrada. Inicie a conexão novamente no mesmo navegador.',
+    spotifyAuthStateMissing: 'O Spotify voltou sem o parâmetro de segurança do login. Feche abas antigas de autorização, abra o site e inicie uma nova tentativa.',
+    spotifyAuthVerifierMissing: 'O navegador recebeu o retorno do Spotify, mas não encontrou o verificador temporário salvo ao iniciar o login. Não troque de perfil, navegador ou aplicativo durante a autorização.',
     spotifyRateLimited: 'O Spotify recebeu muitas solicitações. Aguarde um pouco e tente novamente.',
   }},
   en: { translation: {
@@ -103,7 +104,8 @@ const resources = {
     spotifyDenied: 'Spotify connection was cancelled. Try connecting again to continue.',
     spotifyAuthInvalidGrant: 'Spotify rejected the authorization code. Try again in the same browser and make sure the registered Redirect URI matches the site configuration.',
     spotifyAuthFailed: 'Spotify authorization could not be completed. Check the Redirect URI and try again.',
-    spotifyAuthSessionMissing: 'The temporary login session was not found. Start the connection again in the same browser.',
+    spotifyAuthStateMissing: 'Spotify returned without the login security parameter. Close old authorization tabs, reopen the site, and start a new attempt.',
+    spotifyAuthVerifierMissing: 'The browser received Spotify’s response but could not find the temporary verifier saved when login started. Do not switch browser profiles, browsers, or apps during authorization.',
     spotifyRateLimited: 'Spotify received too many requests. Wait a little and try again.',
   }},
   es: { translation: {
@@ -155,7 +157,8 @@ const resources = {
     spotifyDenied: 'Se canceló la conexión con Spotify. Vuelve a conectarte para continuar.',
     spotifyAuthInvalidGrant: 'Spotify rechazó el código de autorización. Inténtalo de nuevo en el mismo navegador y comprueba que el Redirect URI registrado coincida con el sitio.',
     spotifyAuthFailed: 'No se pudo completar la autorización de Spotify. Comprueba el Redirect URI e inténtalo de nuevo.',
-    spotifyAuthSessionMissing: 'No se encontró la sesión temporal de inicio. Vuelve a conectar desde el mismo navegador.',
+    spotifyAuthStateMissing: 'Spotify volvió sin el parámetro de seguridad del inicio de sesión. Cierra las pestañas de autorización antiguas, abre el sitio e inténtalo de nuevo.',
+    spotifyAuthVerifierMissing: 'El navegador recibió la respuesta de Spotify, pero no encontró el verificador temporal guardado al iniciar sesión. No cambies de perfil, navegador ni aplicación durante la autorización.',
     spotifyRateLimited: 'Spotify recibió demasiadas solicitudes. Espera un poco e inténtalo de nuevo.',
   }},
   fr: { translation: {
@@ -207,7 +210,8 @@ const resources = {
     spotifyDenied: 'La connexion Spotify a été annulée. Réessayez pour continuer.',
     spotifyAuthInvalidGrant: 'Spotify a refusé le code d’autorisation. Réessayez dans le même navigateur et vérifiez que le Redirect URI enregistré correspond au site.',
     spotifyAuthFailed: 'L’autorisation Spotify a échoué. Vérifiez le Redirect URI et réessayez.',
-    spotifyAuthSessionMissing: 'La session temporaire de connexion est introuvable. Recommencez dans le même navigateur.',
+    spotifyAuthStateMissing: 'Spotify est revenu sans le paramètre de sécurité de connexion. Fermez les anciens onglets d’autorisation, rouvrez le site et réessayez.',
+    spotifyAuthVerifierMissing: 'Le navigateur a reçu la réponse de Spotify, mais n’a pas trouvé le vérificateur temporaire enregistré au début. Ne changez pas de profil, de navigateur ou d’application pendant l’autorisation.',
     spotifyRateLimited: 'Spotify a reçu trop de requêtes. Attendez un peu puis réessayez.',
   }},
   de: { translation: {
@@ -259,7 +263,8 @@ const resources = {
     spotifyDenied: 'Die Spotify-Verbindung wurde abgebrochen. Versuche es erneut.',
     spotifyAuthInvalidGrant: 'Spotify hat den Autorisierungscode abgelehnt. Versuche es im selben Browser erneut und prüfe, ob die registrierte Redirect-URI mit der Website übereinstimmt.',
     spotifyAuthFailed: 'Die Spotify-Autorisierung ist fehlgeschlagen. Prüfe die Redirect-URI und versuche es erneut.',
-    spotifyAuthSessionMissing: 'Die temporäre Anmeldesitzung wurde nicht gefunden. Starte die Verbindung im selben Browser erneut.',
+    spotifyAuthStateMissing: 'Spotify ist ohne den Sicherheitsparameter der Anmeldung zurückgekehrt. Schließe alte Autorisierungs-Tabs, öffne die Website erneut und starte einen neuen Versuch.',
+    spotifyAuthVerifierMissing: 'Der Browser hat die Spotify-Antwort erhalten, aber den beim Login gespeicherten temporären Prüfschlüssel nicht gefunden. Wechsle während der Autorisierung weder Profil noch Browser oder App.',
     spotifyRateLimited: 'Spotify hat zu viele Anfragen erhalten. Warte kurz und versuche es erneut.',
   }},
   ja: { translation: {
@@ -311,7 +316,8 @@ const resources = {
     spotifyDenied: 'Spotifyへの接続がキャンセルされました。もう一度お試しください。',
     spotifyAuthInvalidGrant: 'Spotifyが認証コードを拒否しました。同じブラウザーで再試行し、登録済みのRedirect URIがサイト設定と一致することを確認してください。',
     spotifyAuthFailed: 'Spotifyの認証を完了できませんでした。Redirect URIを確認して再試行してください。',
-    spotifyAuthSessionMissing: '一時的なログインセッションが見つかりません。同じブラウザーで接続をやり直してください。',
+    spotifyAuthStateMissing: 'Spotifyからログイン用のセキュリティ情報が返されませんでした。古い認証タブを閉じ、サイトを開き直して再試行してください。',
+    spotifyAuthVerifierMissing: 'Spotifyの応答を受け取りましたが、ログイン開始時に保存した一時検証キーが見つかりません。認証中にプロフィール、ブラウザー、アプリを切り替えないでください。',
     spotifyRateLimited: 'Spotifyへのリクエストが多すぎます。しばらくしてから再試行してください。',
   }},
 }

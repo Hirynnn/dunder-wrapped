@@ -62,10 +62,13 @@ export function clearSpotifyLogin(state: string | null) {
   if (state) localStorage.removeItem(`${VERIFIER_STORAGE_PREFIX}${state}`)
 }
 
-export async function exchangeSpotifyCode(code: string, state: string) {
+export async function exchangeSpotifyCode(code: string, state: string | null) {
+  if (!CLIENT_ID) throw new Error('missing_client_id')
+  if (!state) throw new Error('missing_auth_state')
+
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
-  const verifier = state ? localStorage.getItem(verifierKey) : null
-  if (!CLIENT_ID || !verifier) throw new Error('missing_auth_context')
+  const verifier = localStorage.getItem(verifierKey)
+  if (!verifier) throw new Error('missing_pkce_verifier')
   localStorage.removeItem(verifierKey)
 
   const body = new URLSearchParams({
