@@ -4,6 +4,7 @@ import { calculateArtistDiversity } from './musicMetrics'
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID as string | undefined
 const REDIRECT_URI = import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${window.location.origin}/callback`
 const VERIFIER_STORAGE_PREFIX = 'spotify_verifier:'
+const VERIFIER_COOKIE_MAX_AGE = 600
 
 export class SpotifyApiError extends Error {
   constructor(
@@ -50,6 +51,25 @@ function validateSpotifyRedirectOrigin() {
   }
 }
 
+function getVerifierCookie(key: string) {
+  if (typeof document === 'undefined') return null
+  const cookiePrefix = `${encodeURIComponent(key)}=`
+  const cookie = document.cookie.split(';').map(value => value.trim()).find(value => value.startsWith(cookiePrefix))
+  return cookie ? cookie.slice(cookiePrefix.length) || null : null
+}
+
+function setVerifierCookie(key: string, verifier: string) {
+  if (typeof document === 'undefined') return
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${encodeURIComponent(key)}=${verifier}; Max-Age=${VERIFIER_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`
+}
+
+function clearVerifierCookie(key: string) {
+  if (typeof document === 'undefined') return
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
+}
+
 export async function startSpotifyLogin() {
   if (!CLIENT_ID) {
     throw new Error('missing_client_id')
@@ -61,6 +81,7 @@ export async function startSpotifyLogin() {
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
   sessionStorage.setItem(verifierKey, verifier)
   localStorage.setItem(verifierKey, verifier)
+  setVerifierCookie(verifierKey, verifier)
   const params = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT_ID,
@@ -78,6 +99,7 @@ export function clearSpotifyLogin(state: string | null) {
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
   sessionStorage.removeItem(verifierKey)
   localStorage.removeItem(verifierKey)
+  clearVerifierCookie(verifierKey)
 }
 
 export async function exchangeSpotifyCode(code: string, state: string | null) {
@@ -86,10 +108,11 @@ export async function exchangeSpotifyCode(code: string, state: string | null) {
   validateSpotifyRedirectOrigin()
 
   const verifierKey = `${VERIFIER_STORAGE_PREFIX}${state}`
-  const verifier = sessionStorage.getItem(verifierKey) || localStorage.getItem(verifierKey)
+  const verifier = sessionStorage.getItem(verifierKey) || localStorage.getItem(verifierKey) || getVerifierCookie(verifierKey)
   if (!verifier) throw new Error('missing_pkce_verifier')
   sessionStorage.removeItem(verifierKey)
   localStorage.removeItem(verifierKey)
+  clearVerifierCookie(verifierKey)
 
   const body = new URLSearchParams({
     grant_type: 'authorization_code',

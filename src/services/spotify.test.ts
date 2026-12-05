@@ -55,6 +55,40 @@ describe('exchangeSpotifyCode', () => {
     await expect(exchangeSpotifyCode('test-code', 'test-state')).resolves.toBe('test-access-token')
   })
 
+  it('uses and clears the state-bound cookie verifier when browser storage is unavailable', async () => {
+    vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
+    vi.stubGlobal('sessionStorage', {
+      getItem: vi.fn().mockReturnValue(null),
+      removeItem: vi.fn(),
+    })
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn().mockReturnValue(null),
+      removeItem: vi.fn(),
+    })
+    const cookie = {
+      value: 'spotify_verifier%3Atest-state=test-verifier',
+      get cookie() {
+        return this.value
+      },
+      set cookie(value: string) {
+        this.value = value
+      },
+    }
+    vi.stubGlobal('document', cookie)
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ access_token: 'test-access-token' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.resetModules()
+
+    const { exchangeSpotifyCode } = await import('./spotify')
+
+    await expect(exchangeSpotifyCode('test-code', 'test-state')).resolves.toBe('test-access-token')
+    expect(fetchMock.mock.calls[0][1].body.get('code_verifier')).toBe('test-verifier')
+    expect(cookie.cookie).toContain('Max-Age=0')
+  })
+
   it('preserves Spotify token exchange error codes without exposing credentials', async () => {
     vi.stubEnv('VITE_SPOTIFY_CLIENT_ID', 'test-client-id')
     vi.stubGlobal('sessionStorage', {
