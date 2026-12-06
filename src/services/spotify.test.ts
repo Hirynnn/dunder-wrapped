@@ -99,4 +99,28 @@ describe('fetchMusicProfile', () => {
     expect(profile.artistCount).toBe(2)
     expect(profile.diversity).toBe(10)
   })
+
+  it('handles artists and tracks without genres or popularity fields', async () => {
+    const artistItems = [{ name: 'Artist A' }]
+    const trackItems = [{ name: 'Track 1', artists: [{ name: 'Artist A' }] }]
+    const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input)
+      const data = url.includes('/me/top/artists')
+        ? { items: artistItems }
+        : url.includes('/me/top/tracks')
+          ? { items: trackItems }
+          : { items: [] }
+      return Promise.resolve({ ok: true, json: async () => data })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.resetModules()
+
+    const { fetchMusicProfile } = await import('./spotify')
+    const profile = await fetchMusicProfile('test-token')
+
+    expect(profile.genres).toEqual([])
+    expect(profile.topArtists).toEqual([{ name: 'Artist A', popularity: 0 }])
+    expect(profile.topTracks).toEqual([{ name: 'Track 1', artist: 'Artist A', popularity: 0 }])
+    expect(profile.averagePopularity).toBe(0)
+  })
 })

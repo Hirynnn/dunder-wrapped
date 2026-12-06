@@ -80,12 +80,12 @@ export async function fetchMusicProfile(token: string): Promise<MusicProfile> {
     if (!(error instanceof SpotifyApiError) || ![403, 404].includes(error.status)) throw error
   }
 
-  const genres = [...new Set(artists.items.flatMap(artist => artist.genres))]
-  const topArtists = artists.items.slice(0, 5).map(artist => ({ name: artist.name, popularity: artist.popularity }))
+  const genres = [...new Set(artists.items.flatMap(artist => Array.isArray(artist.genres) ? artist.genres.filter((genre): genre is string => typeof genre === 'string' && Boolean(genre)) : []))]
+  const topArtists = artists.items.slice(0, 5).map(artist => ({ name: artist.name, popularity: artist.popularity ?? 0 }))
   const topTracks = tracks.items.slice(0, 5).map(track => ({
     name: track.name,
-    artist: track.artists.map(artist => artist.name).join(', '),
-    popularity: track.popularity,
+    artist: Array.isArray(track.artists) ? track.artists.map(artist => artist.name).join(', ') : '',
+    popularity: track.popularity ?? 0,
   }))
   if (!topArtists.length || !topTracks.length) throw new Error('insufficient_spotify_data')
 

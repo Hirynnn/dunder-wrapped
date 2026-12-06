@@ -20,6 +20,7 @@ const weights: Record<CharacterName, (profile: MusicProfile) => number> = {
 function genreAffinityScore(character: CharacterName, genres: string[]) {
   const affinities = characterGenres[character]
   const matches = genres.filter(genre => {
+    if (typeof genre !== 'string') return false
     const normalized = genre.toLowerCase()
     return affinities.some(affinity => normalized.includes(affinity))
   })
