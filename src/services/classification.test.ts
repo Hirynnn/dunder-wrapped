@@ -87,4 +87,32 @@ describe('classifyProfile', () => {
 
     expect(withUnknownGenres.character).toBe(withoutGenres.character)
   })
+
+  it('localizes evaluation copy for every supported language', () => {
+    const profile = makeProfile({
+      topArtists: [{ name: 'Fleetwood Mac', popularity: 90 }],
+      topTracks: [{ name: 'Dreams', artist: 'Fleetwood Mac', popularity: 88 }],
+      diversity: 88,
+      repetition: 70,
+    })
+
+    const en = classifyProfile(profile, 'en')
+    const es = classifyProfile(profile, 'es')
+    const fr = classifyProfile(profile, 'fr')
+    const de = classifyProfile(profile, 'de')
+    const ja = classifyProfile(profile, 'ja')
+
+    expect(en.dataComment).toContain('Your top artist was Fleetwood Mac')
+    expect(es.dataComment).toContain('Tu artista más escuchado fue Fleetwood Mac')
+    expect(fr.dataComment).toContain('Votre artiste le plus écouté était Fleetwood Mac')
+    expect(de.dataComment).toContain('Ihr meistgehörter Künstler war Fleetwood Mac')
+    expect(ja.dataComment).toContain('最も聴かれたアーティストは Fleetwood Mac')
+
+    for (const evaluation of [en, es, fr, de, ja]) {
+      expect(evaluation.justification).toContain('88%')
+      expect(evaluation.intro.length).toBeGreaterThan(5)
+      expect(evaluation.humor.length).toBeGreaterThan(5)
+      expect(evaluation.conclusion.length).toBeGreaterThan(5)
+    }
+  })
 })

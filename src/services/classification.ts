@@ -1,5 +1,6 @@
 import type { CharacterName, Evaluation, MusicProfile } from '../types'
-import { characterDetails, characterIntros, conclusions } from '../data/phrases'
+import { characterDetails } from '../data/phrases'
+import { getLocalizedEvaluationCopy } from '../data/evaluationCopy'
 import { characterGenres } from '../data/characterGenres'
 
 const weights: Record<CharacterName, (profile: MusicProfile) => number> = {
@@ -27,38 +28,19 @@ function genreAffinityScore(character: CharacterName, genres: string[]) {
   return Math.min(matches.length * 4, 12)
 }
 
-function pick(items: string[], seed: number) {
-  return items[(seed + items.length) % items.length]
-}
-
-export function classifyProfile(profile: MusicProfile): Evaluation {
+export function classifyProfile(profile: MusicProfile, language = 'pt-BR'): Evaluation {
   const scores = Object.entries(weights).map(([name, score]) => ({
     name: name as CharacterName,
     score: score(profile) + genreAffinityScore(name as CharacterName, profile.genres),
   }))
   scores.sort((a, b) => b.score - a.score)
   const character = scores[0].name
-  const topArtist = profile.topArtists[0]?.name || 'artistas variados'
-  const topTrack = profile.topTracks[0]?.name || 'uma canção misteriosa'
-  const seed = topArtist.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0)
-
-  const justification = profile.diversity >= 65
-    ? `Sua diversidade musical chegou a ${profile.diversity}%, um sinal saudável de curiosidade e poucas investigações internas.`
-    : `Sua preferência concentrada chegou a ${100 - profile.diversity}%, sugerindo fidelidade a poucas escolhas e um gosto bem definido.`
-
-  const dataComment = `Seu artista mais ouvido foi ${topArtist} e a música em evidência foi "${topTrack}".`
-  const humor = profile.repetition >= 60
-    ? 'A repetição indica comprometimento — ou que o botão de próxima ficou sem manutenção.'
-    : 'A variedade identificada deixou o setor de compras sem explicações para o orçamento musical.'
+  const copy = getLocalizedEvaluationCopy({ character, profile }, language)
 
   return {
     character,
     title: characterDetails[character].title,
     profile,
-    intro: pick(characterIntros[character], seed),
-    justification,
-    dataComment,
-    humor,
-    conclusion: pick(conclusions[character], seed + 1),
+    ...copy,
   }
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import i18n from './i18n'
 import { demoProfile } from './data/demoProfile'
 import { characterDetails } from './data/phrases'
+import { getLocalizedEvaluationCopy } from './data/evaluationCopy'
 import { classifyProfile } from './services/classification'
 import { fetchLastFmProfile, LastFmApiError } from './services/lastfm'
 import { parseSpotifyExportFile } from './services/spotifyExport'
@@ -166,11 +167,13 @@ export default function App() {
     }, 900)
   }
 
+  const localizedEvaluation = evaluation ? getLocalizedEvaluationCopy(evaluation, i18n.language) : null
+
   async function share() {
     if (!evaluation) return
     const shareData = {
       title: 'Dunder Wrapped',
-      text: `Eu seria ${evaluation.character} no Dunder Wrapped!`,
+      text: t('shareText', { character: evaluation.character }),
       url: window.location.href,
     }
     try {
@@ -314,7 +317,7 @@ export default function App() {
             <div className="result-grid">
               <aside className="character-panel" style={{ '--accent': characterDetails[evaluation.character].accent } as React.CSSProperties}>
                 <div className="character-photo">
-                  <img src={characterDetails[evaluation.character].portrait} alt={`Retrato do ator de ${evaluation.character}`} />
+                  <img src={characterDetails[evaluation.character].portrait} alt={t('actorPortraitAlt', { character: evaluation.character })} />
                   <span className="employee-badge">EMPLOYEE<br />#{String(evaluation.character.length * 7).padStart(4, '0')}</span>
                 </div>
                 <a
@@ -323,7 +326,7 @@ export default function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Foto: {characterDetails[evaluation.character].photoCredit} · Wikimedia Commons
+                  {t('photoCreditLabel')}: {characterDetails[evaluation.character].photoCredit} · Wikimedia Commons
                 </a>
                 <p className="identified">{t('identified')}</p>
                 <h2>{evaluation.character}</h2>
@@ -336,11 +339,11 @@ export default function App() {
                   <span>{new Date().getFullYear()}</span>
                 </div>
                 <div className="evaluation-copy">
-                  <p><strong>{evaluation.intro}</strong></p>
-                  <p>{evaluation.justification}</p>
-                  <p>{evaluation.dataComment}</p>
-                  <blockquote>{evaluation.humor}</blockquote>
-                  <p className="conclusion">{evaluation.conclusion}</p>
+                  <p><strong>{localizedEvaluation?.intro}</strong></p>
+                  <p>{localizedEvaluation?.justification}</p>
+                  <p>{localizedEvaluation?.dataComment}</p>
+                  <blockquote>{localizedEvaluation?.humor}</blockquote>
+                  <p className="conclusion">{localizedEvaluation?.conclusion}</p>
                 </div>
                 <div className="metrics">
                   <div><span>{t('topArtist')}</span><strong>{evaluation.profile.topArtists[0]?.name}</strong></div>

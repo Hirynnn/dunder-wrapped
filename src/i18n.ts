@@ -57,6 +57,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'O domínio do site não corresponde ao Redirect URI cadastrado no Spotify.',
     spotifyRedirectUriInvalid: 'O Redirect URI do Spotify está inválido. Confira a configuração do servidor e o endereço cadastrado no Spotify.',
     spotifyRateLimited: 'O Spotify recebeu muitas solicitações. Aguarde um pouco e tente novamente.',
+    shareText: 'Eu seria {{character}} no Dunder Wrapped!',
+    actorPortraitAlt: 'Retrato do ator de {{character}}',
+    photoCreditLabel: 'Foto',
   }},
   en: { translation: {
     confidential: 'CONFIDENTIAL', hr: 'HUMAN RESOURCES DEPARTMENT',
@@ -113,6 +116,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'The site domain does not match the Redirect URI registered with Spotify.',
     spotifyRedirectUriInvalid: 'Spotify’s Redirect URI is invalid. Check the server configuration and the URI registered with Spotify.',
     spotifyRateLimited: 'Spotify received too many requests. Wait a little and try again.',
+    shareText: 'I would be {{character}} on Dunder Wrapped!',
+    actorPortraitAlt: 'Portrait of {{character}} actor',
+    photoCreditLabel: 'Photo',
   }},
   es: { translation: {
     confidential: 'CONFIDENCIAL', hr: 'DEPARTAMENTO DE RECURSOS HUMANOS',
@@ -169,6 +175,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'El dominio del sitio no coincide con el Redirect URI registrado en Spotify.',
     spotifyRedirectUriInvalid: 'El Redirect URI de Spotify no es válido. Comprueba la configuración del servidor y el URI registrado en Spotify.',
     spotifyRateLimited: 'Spotify recibió demasiadas solicitudes. Espera un poco e inténtalo de nuevo.',
+    shareText: '¡Yo sería {{character}} en Dunder Wrapped!',
+    actorPortraitAlt: 'Retrato del actor de {{character}}',
+    photoCreditLabel: 'Foto',
   }},
   fr: { translation: {
     confidential: 'CONFIDENTIEL', hr: 'SERVICE DES RESSOURCES HUMAINES',
@@ -225,6 +234,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'Le domaine du site ne correspond pas au Redirect URI enregistré sur Spotify.',
     spotifyRedirectUriInvalid: 'Le Redirect URI de Spotify est invalide. Vérifiez la configuration du serveur et l’URI enregistré.',
     spotifyRateLimited: 'Spotify a reçu trop de requêtes. Attendez un peu puis réessayez.',
+    shareText: 'Je serais {{character}} dans Dunder Wrapped !',
+    actorPortraitAlt: 'Portrait de l’acteur de {{character}}',
+    photoCreditLabel: 'Photo',
   }},
   de: { translation: {
     confidential: 'VERTRAULICH', hr: 'PERSONALABTEILUNG',
@@ -281,6 +293,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'Die Website-Domain stimmt nicht mit der bei Spotify registrierten Redirect-URI überein.',
     spotifyRedirectUriInvalid: 'Die Spotify-Redirect-URI ist ungültig. Prüfe die Serverkonfiguration und die bei Spotify registrierte URI.',
     spotifyRateLimited: 'Spotify hat zu viele Anfragen erhalten. Warte kurz und versuche es erneut.',
+    shareText: 'Ich wäre {{character}} bei Dunder Wrapped!',
+    actorPortraitAlt: 'Porträt des Schauspielers von {{character}}',
+    photoCreditLabel: 'Foto',
   }},
   ja: { translation: {
     confidential: '機密', hr: '人事部',
@@ -337,6 +352,9 @@ const resources = {
     spotifyRedirectOriginMismatch: 'サイトのドメインがSpotifyに登録されたRedirect URIと一致しません。',
     spotifyRedirectUriInvalid: 'SpotifyのRedirect URIが無効です。サーバー設定と登録済みURIを確認してください。',
     spotifyRateLimited: 'Spotifyへのリクエストが多すぎます。しばらくしてから再試行してください。',
+    shareText: 'Dunder Wrappedで私は{{character}}タイプでした！',
+    actorPortraitAlt: '{{character}}役の俳優のポートレート',
+    photoCreditLabel: '写真',
   }},
 }
 
